@@ -1,0 +1,205 @@
+repeat task.wait() until game:IsLoaded()
+
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local parent = (gethui and gethui()) or game.CoreGui
+
+pcall(function()
+	parent:FindFirstChild("SyndrixUI"):Destroy()
+end)
+
+------------------------------------------------
+-- SCREEN GUI
+------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "SyndrixUI"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.Parent = parent
+
+------------------------------------------------
+-- GALAXY RED LOADING SCREEN
+------------------------------------------------
+local loader = Instance.new("Frame", gui)
+loader.Size = UDim2.new(1,0,1,0)
+loader.BackgroundColor3 = Color3.fromRGB(5,5,8)
+
+-- Red gradient
+local gradient = Instance.new("UIGradient", loader)
+gradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(120,0,0)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(30,0,0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(160,0,0))
+}
+
+-- Rotate gradient (galaxy animation)
+task.spawn(function()
+	while true do
+		gradient.Rotation += 0.1
+		RunService.RenderStepped:Wait()
+	end
+end)
+
+-- Title
+local title = Instance.new("TextLabel", loader)
+title.Size = UDim2.fromScale(1,0.15)
+title.Position = UDim2.fromScale(0,0.18)
+title.BackgroundTransparency = 1
+title.Text = "FEATURES OF SCRIPT LOADING...."
+title.Font = Enum.Font.GothamBlack
+title.TextScaled = true
+title.TextColor3 = Color3.fromRGB(255,80,80)
+
+-- Feature context
+local context = Instance.new("TextLabel", loader)
+context.Size = UDim2.fromScale(1,0.35)
+context.Position = UDim2.fromScale(0,0.35)
+context.BackgroundTransparency = 1
+context.TextWrapped = true
+context.TextYAlignment = Enum.TextYAlignment.Top
+context.Font = Enum.Font.GothamBold
+context.TextSize = 22
+context.TextColor3 = Color3.fromRGB(220,220,220)
+context.Text = [[
+instant steal in duels
+auto lag in duels
+desync stealer
+trax spawner
+anti hit
+auto steal
+]]
+
+-- Loading bar
+local barBG = Instance.new("Frame", loader)
+barBG.Size = UDim2.fromScale(0.55,0.03)
+barBG.Position = UDim2.fromScale(0.225,0.72)
+barBG.BackgroundColor3 = Color3.fromRGB(40,40,40)
+Instance.new("UICorner", barBG)
+
+local bar = Instance.new("Frame", barBG)
+bar.Size = UDim2.fromScale(0,1)
+bar.BackgroundColor3 = Color3.fromRGB(255,80,80)
+Instance.new("UICorner", bar)
+
+-- Warning text
+local warning = Instance.new("TextLabel", loader)
+warning.Size = UDim2.fromScale(0.9,0.18)
+warning.Position = UDim2.fromScale(0.05,0.75)
+warning.BackgroundTransparency = 1
+warning.TextWrapped = true
+warning.TextYAlignment = Enum.TextYAlignment.Top
+warning.Font = Enum.Font.GothamBold
+warning.TextSize = 18
+warning.TextColor3 = Color3.fromRGB(255,120,120)
+warning.Text = [[REMINDER
+IT WON'T WORK ON ALT OR NEW ACCOUNT AND EMPTY BASE
+IT WILL AUTO DETECT YOU AS A BOT PLAYER.]]
+
+-- Animate title pulse
+task.spawn(function()
+	while true do
+		TweenService:Create(title, TweenInfo.new(1, Enum.EasingStyle.Sine), {TextTransparency=0.3}):Play()
+		task.wait(1)
+		TweenService:Create(title, TweenInfo.new(1, Enum.EasingStyle.Sine), {TextTransparency=0}):Play()
+		task.wait(1)
+	end
+end)
+
+-- 5-minute loader
+local start = tick()
+while true do
+	local p = math.clamp((tick()-start)/300,0,1)
+	bar.Size = UDim2.fromScale(p,1)
+	if p >= 1 then break end
+	RunService.RenderStepped:Wait()
+end
+
+-- Small 5-second loading after
+title.Text = "Syndrix Hub features.."
+bar.Size = UDim2.fromScale(0,1)
+local t = tick()
+while tick()-t < 5 do
+	bar.Size = UDim2.fromScale((tick()-t)/5,1)
+	RunService.RenderStepped:Wait()
+end
+
+loader:Destroy()
+
+------------------------------------------------
+-- HUB UI
+------------------------------------------------
+local hub = Instance.new("Frame", gui)
+hub.Size = UDim2.new(0.45,0,0.55,0)
+hub.Position = UDim2.new(0.275,0,0.225,0)
+hub.BackgroundColor3 = Color3.fromRGB(18,18,22)
+hub.Active = true
+hub.Draggable = true
+Instance.new("UICorner", hub)
+
+-- Top bar
+local top = Instance.new("Frame", hub)
+top.Size = UDim2.new(1,0,0.12,0)
+top.BackgroundColor3 = Color3.fromRGB(24,24,30)
+Instance.new("UICorner", top)
+
+local hubTitle = Instance.new("TextLabel", top)
+hubTitle.Size = UDim2.new(0.75,0,1,0)
+hubTitle.BackgroundTransparency = 1
+hubTitle.Text = "Syndrix Hub"
+hubTitle.Font = Enum.Font.GothamBlack
+hubTitle.TextScaled = true
+hubTitle.TextColor3 = Color3.fromRGB(255,90,90)
+
+-- Body
+local body = Instance.new("Frame", hub)
+body.Size = UDim2.new(1,0,0.88,0)
+body.Position = UDim2.new(0,0,0.12,0)
+body.BackgroundTransparency = 1
+
+-- Features with icons
+local function feature(text,y,iconId)
+	local b = Instance.new("TextButton", body)
+	b.Size = UDim2.new(0.85,0,0.12,0)
+	b.Position = UDim2.new(0.075,0,y,0)
+	b.BackgroundColor3 = Color3.fromRGB(30,30,36)
+	b.Text = "   "..text.." : OFF"
+	b.Font = Enum.Font.GothamBold
+	b.TextScaled = true
+	b.TextColor3 = Color3.fromRGB(230,230,230)
+	Instance.new("UICorner", b)
+
+	local icon = Instance.new("ImageLabel", b)
+	icon.Size = UDim2.new(0.08,0,0.6,0)
+	icon.Position = UDim2.new(0.03,0,0.2,0)
+	icon.BackgroundTransparency = 1
+	icon.Image = "rbxassetid://"..iconId
+
+	local on = false
+	b.MouseButton1Click:Connect(function()
+		on = not on
+		b.Text = "   "..text..(on and " : ON" or " : OFF")
+	end)
+end
+
+feature("anti hit",0.05,6031763426)
+feature("auto steal in duels",0.20,6031289443)
+feature("spawner brainrots",0.35,6035047409)
+feature("desync stealer",0.50,6031094678)
+feature("auto tp base",0.65,6031280882)
+
+-- Floating toggle button
+local float = Instance.new("TextButton", gui)
+float.Size = UDim2.new(0,55,0,55)
+float.Position = UDim2.new(0,20,0.5,-27)
+float.Text = "S"
+float.Font = Enum.Font.GothamBlack
+float.TextScaled = true
+float.BackgroundColor3 = Color3.fromRGB(255,80,80)
+float.TextColor3 = Color3.fromRGB(0,0,0)
+Instance.new("UICorner", float).CornerRadius = UDim.new(1,0)
+
+local open = true
+float.MouseButton1Click:Connect(function()
+	open = not open
+	hub.Visible = open
+end)
